@@ -1,43 +1,35 @@
 package com.gg.quiz.ui;
 
 import com.gg.quiz.config.AppConfig;
-import com.gg.quiz.dao.AttemptDao;
-import com.gg.quiz.dao.QuestionDao;
-import com.gg.quiz.dao.StudentDao;
-import com.gg.quiz.model.Attempt;
-import com.gg.quiz.model.AttemptAnswer;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        try (var ctx = new AnnotationConfigApplicationContext(AppConfig.class)) {
+        try (var ctx = new AnnotationConfigApplicationContext(AppConfig.class);
+             Scanner sc = new Scanner(System.in)) {
 
-            // QuestionDao test
-            QuestionDao dao = ctx.getBean(QuestionDao.class);
-            System.out.println("Total questions: " + dao.count());
+            AdminMenu adminMenu = ctx.getBean(AdminMenu.class);
+            StudentMenu studentMenu = ctx.getBean(StudentMenu.class);
 
-            // StudentDao test
-            StudentDao sdao = ctx.getBean(StudentDao.class);
-            if (sdao.findByEmail("test@gmail.com") == null) {
-                sdao.add("Test Student", "test@gmail.com");
+            while (true) {
+                System.out.println("\n===== SMART QUIZ ENGINE =====");
+                System.out.println("1. Student");
+                System.out.println("2. Admin");
+                System.out.println("0. Exit");
+                int choice = Input.readInt(sc, "Choose: ");
+
+                switch (choice) {
+                    case 1 -> studentMenu.run(sc);
+                    case 2 -> adminMenu.run(sc);
+                    case 0 -> {
+                        System.out.println("Goodbye!");
+                        return;
+                    }
+                    default -> System.out.println("Invalid choice.");
+                }
             }
-            System.out.println(sdao.findByEmail("test@gmail.com"));
-
-            // AttemptDao test
-            AttemptDao adao = ctx.getBean(AttemptDao.class);
-            int studentId = sdao.findByEmail("test@gmail.com").getId();
-
-            int attemptId = adao.saveAttempt(new Attempt(0, studentId, "Java", 2.0, 45, LocalDateTime.now()));
-            adao.saveAnswers(attemptId, List.of(
-                    new AttemptAnswer(0, attemptId, 1, "extends", true),
-                    new AttemptAnswer(0, attemptId, 2, "True", false)));
-
-            System.out.println("History: " + adao.findByStudent(studentId));
-            System.out.println("Leaderboard: " + adao.getLeaderboard());
-            System.out.println("Accuracy: " + adao.getTopicAccuracy(studentId));
         }
     }
 }
