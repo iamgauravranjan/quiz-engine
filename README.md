@@ -143,4 +143,4 @@ Sample questions are added automatically on the first run if the `questions` tab
 
 ## Author
 
-Gaurav Ranjan: [GitHub](https://github.com/iamgauravranjan) | [LinkedIn](https://www.linkedin.com/in/gaurav-ranjan-6b963936a)
+Gaurav Ranjan: [GitHub](https://github.com/iamgauravranjan) | [LinkedIn](https://www.linkedin.com/in/iamgauravranjan)
